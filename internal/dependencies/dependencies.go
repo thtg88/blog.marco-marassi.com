@@ -8,7 +8,6 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/thtg88/blog.marco-marassi.com/pkg/etagproviders"
-	"github.com/thtg88/blog.marco-marassi.com/pkg/herokumetadata"
 	"github.com/thtg88/blog.marco-marassi.com/pkg/timer"
 )
 
@@ -43,18 +42,7 @@ func Initialize() *Dependencies {
 		Timer:      &timer.RealTimer{},
 	}
 
-	var herokuMetadata herokumetadata.Metadata
-	// We are not interested in failing if we error, just log it
-	if err := herokumetadata.Parse(herokumetadata.DefaultMetadataFilename, &herokuMetadata); err != nil {
-		deps.Logger.Printf("could not parse heroku metadata: %v\n", err)
-	}
-
-	etagProvider := etagproviders.BuildProvider(
-		herokuMetadata,
-		os.Getenv(etagproviders.HerokuBuildCommitEnvironmentVariableName),
-		os.Getenv(etagproviders.HerokuReleaseVersionEnvironmentVariableName),
-		uuid.New(),
-	)
+	etagProvider := etagproviders.NewUUIDProvider(uuid.New())
 	deps.Logger.Printf("etag provider is %s", etagProvider.GetName())
 
 	deps.ETag = etagProvider.GetETag()
